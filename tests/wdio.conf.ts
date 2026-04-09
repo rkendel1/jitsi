@@ -68,10 +68,9 @@ const specs = [
  * Analyzes test files at config construction time to determine browser requirements
  * and generate capabilities with appropriate exclusions.
  */
-function generateCapabilitiesFromSpecs(): { capabilities: Record<string, any>; excludedSpecs: string[]; } {
+function generateCapabilitiesFromSpecs(): Record<string, any> {
     const allSpecFiles: string[] = [];
     const browsers = [ 'p1', 'p2', 'p3', 'p4', 'p5', 'p6' ];
-    const excludedSpecs: string[] = [];
 
     for (const pattern of specs) {
         const matches = glob.sync(pattern, { cwd: path.join(__dirname) });
@@ -99,12 +98,6 @@ function generateCapabilitiesFromSpecs(): { capabilities: Record<string, any>; e
         const props = testProperties[file];
         const relativeFile = path.relative(__dirname, file);
 
-        // If a test requires JaaS but JaaS is not configured, exclude it at the top level so no worker is created.
-        if (props?.useJaas && !testsConfig.jaas.enabled) {
-            excludedSpecs.push(relativeFile);
-            continue;
-        }
-
         // If a test doesn't use a particular browser, add it to exclusions for that browser
         if (props?.usesBrowsers) {
             browsers.forEach(browser => {
@@ -115,28 +108,25 @@ function generateCapabilitiesFromSpecs(): { capabilities: Record<string, any>; e
         }
     }
 
-    return {
-        capabilities: Object.fromEntries(
-            browsers.map(browser => [
-                browser,
-                {
-                    capabilities: {
-                        browserName: 'chrome',
-                        ...(browser === 'p1' && process.env.BROWSER_CHROME_BETA ? { browserVersion: 'beta' } : {}),
-                        'goog:chromeOptions': {
-                            args: chromeArgs,
-                            prefs: chromePreferences
-                        },
-                        'wdio:exclude': Array.from(browserExclusions[browser] || [])
-                    }
+    return Object.fromEntries(
+        browsers.map(browser => [
+            browser,
+            {
+                capabilities: {
+                    browserName: 'chrome',
+                    ...(browser === 'p1' && process.env.BROWSER_CHROME_BETA ? { browserVersion: 'beta' } : {}),
+                    'goog:chromeOptions': {
+                        args: chromeArgs,
+                        prefs: chromePreferences
+                    },
+                    'wdio:exclude': Array.from(browserExclusions[browser] || [])
                 }
-            ])
-        ),
-        excludedSpecs
-    };
+            }
+        ])
+    );
 }
 
-const { capabilities, excludedSpecs } = generateCapabilitiesFromSpecs();
+const capabilities = generateCapabilitiesFromSpecs();
 
 const TEST_RESULTS_DIR = 'test-results';
 
@@ -147,7 +137,6 @@ export const config: WebdriverIO.MultiremoteConfig = {
     runner: 'local',
 
     specs,
-    exclude: excludedSpecs,
 
     maxInstances: parseInt(process.env.MAX_INSTANCES || '1', 10), // if changing check onWorkerStart logic
 

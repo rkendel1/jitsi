@@ -79,10 +79,11 @@ var config = {
         // preferSctp: false
     },
 
-    // Testing / experimental features.
-    //
-
     testing: {
+        // Enables the test specific features consumed by jitsi-meet-torture and
+        // the virtual background performance metrics for benchmarking.
+        // testMode: false,
+
         // Allows the setting of a custom bandwidth value from the UI.
         // assumeBandwidth: true,
 
@@ -98,9 +99,6 @@ var config = {
         // P2P test mode disables automatic switching to P2P when there are 2
         // participants in the conference.
         // p2pTestMode: false,
-
-        // Enables the test specific features consumed by jitsi-meet-torture
-        // testMode: false,
 
         // Disables the auto-play behavior of *all* newly created video element.
         // This is useful when the client runs on a host with limited resources.
@@ -1491,6 +1489,15 @@ var config = {
 
     // When true, virtual background feature will be disabled.
     // disableVirtualBackground: false,
+
+    /**
+     * Options for the virtual background feature.
+     */
+    // virtualBackground: {
+    //     // Enables the test specific features and
+    //     // virtual background performance metrics.
+    //     testMode: false
+    // },
 
     // When true the user cannot add more images to be used as virtual background.
     // Only the default ones from will be available.
